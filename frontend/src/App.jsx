@@ -4,14 +4,21 @@ import axios from "axios";
 
 const API = "http://localhost:5000/api";
 
-const api = axios.create({
-  baseURL: API,
+const api = axios.create({ baseURL: API });
+
+const emptyForm = () => ({
+  company_name: "",
+  position: "",
+  job_type: "Internship",
+  location: "",
+  application_date: new Date().toISOString().split("T")[0],
+  status: "Applied",
+  job_url: "",
+  notes: "",
 });
 
 function App() {
-  const [token, setToken] = useState(
-    localStorage.getItem("jobtrack_token")
-  );
+  const [token, setToken] = useState(localStorage.getItem("jobtrack_token"));
   const [user, setUser] = useState(
     JSON.parse(localStorage.getItem("jobtrack_user") || "null")
   );
@@ -19,8 +26,8 @@ function App() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
-
   const [page, setPage] = useState("login");
+
   const [authError, setAuthError] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -31,18 +38,10 @@ function App() {
     password: "",
   });
 
-  const [form, setForm] = useState({
-    company_name: "",
-    position: "",
-    job_type: "Internship",
-    location: "",
-    application_date: new Date().toISOString().split("T")[0],
-    status: "Applied",
-    job_url: "",
-    notes: "",
-  });
-
+  const [form, setForm] = useState(emptyForm());
   const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
@@ -58,15 +57,17 @@ function App() {
     setSuccess("");
   };
 
+  const authHeaders = {
+    Authorization: `Bearer ${token}`,
+  };
+
   const fetchApplications = async (currentToken) => {
     try {
       setLoading(true);
       setError("");
 
       const response = await api.get("/applications", {
-        headers: {
-          Authorization: `Bearer ${currentToken}`,
-        },
+        headers: { Authorization: `Bearer ${currentToken}` },
       });
 
       setApplications(response.data);
@@ -78,7 +79,7 @@ function App() {
 
       setError(
         err.response?.data?.message ||
-        "Could not load applications. Please check your backend."
+          "Could not load applications. Please check your backend."
       );
     } finally {
       setLoading(false);
@@ -86,14 +87,11 @@ function App() {
   };
 
   useEffect(() => {
-    if (token) {
-      fetchApplications(token);
-    }
+    if (token) fetchApplications(token);
   }, [token]);
 
   const handleAuth = async (e) => {
     e.preventDefault();
-
     setAuthLoading(true);
     setAuthError("");
 
@@ -104,62 +102,81 @@ function App() {
       const payload =
         page === "register"
           ? authForm
-          : {
-              email: authForm.email,
-              password: authForm.password,
-            };
+          : { email: authForm.email, password: authForm.password };
 
       const response = await api.post(endpoint, payload);
 
-      const receivedToken = response.data.token;
-      const receivedUser = response.data.user;
-
-      localStorage.setItem("jobtrack_token", receivedToken);
+      localStorage.setItem("jobtrack_token", response.data.token);
       localStorage.setItem(
         "jobtrack_user",
-        JSON.stringify(receivedUser)
+        JSON.stringify(response.data.user)
       );
 
-      setToken(receivedToken);
-      setUser(receivedUser);
+      setUser(response.data.user);
+      setToken(response.data.token);
       setAuthForm({ name: "", email: "", password: "" });
     } catch (err) {
       setAuthError(
-        err.response?.data?.message ||
-        "Something went wrong. Please try again."
+        err.response?.data?.message || "Something went wrong."
       );
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleAddApplication = async (e) => {
+  // Open modal for adding an application
+  const openAddModal = () => {
+    setEditingId(null);
+    setForm(emptyForm());
+    setShowModal(true);
+  };
+
+  // Open modal with existing application details
+  const openEditModal = (application) => {
+    setEditingId(application.id);
+
+    setForm({
+      company_name: application.company_name || "",
+      position: application.position || "",
+      job_type: application.job_type || "Internship",
+      location: application.location || "",
+      application_date: application.application_date
+        ? String(application.application_date).slice(0, 10)
+        : "",
+      status: application.status || "Applied",
+      job_url: application.job_url || "",
+      notes: application.notes || "",
+    });
+
+    setShowModal(true);
+  };
+
+  // Add or update application
+  const handleSaveApplication = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
 
     try {
-      setError("");
-      setSuccess("");
+      if (editingId) {
+        await api.put(`/applications/${editingId}`, form, {
+          headers: authHeaders,
+        });
 
-      await api.post("/applications", form, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+        setSuccess("Application updated successfully!");
+      } else {
+        await api.post("/applications", form, {
+          headers: authHeaders,
+        });
+
+        setSuccess("Application added successfully!");
+      }
 
       setShowModal(false);
-      setForm({
-        company_name: "",
-        position: "",
-        job_type: "Internship",
-        location: "",
-        application_date: new Date().toISOString().split("T")[0],
-        status: "Applied",
-        job_url: "",
-        notes: "",
-      });
+      setEditingId(null);
+      setForm(emptyForm());
 
-      setSuccess("Application added successfully!");
-      fetchApplications(token);
+      await fetchApplications(token);
     } catch (err) {
       if (err.response?.status === 401) {
         logout();
@@ -168,7 +185,7 @@ function App() {
 
       setError(
         err.response?.data?.message ||
-        "Failed to add application."
+          "Failed to save application. Please try again."
       );
     }
   };
@@ -180,9 +197,7 @@ function App() {
 
     try {
       await api.delete(`/applications/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: authHeaders,
       });
 
       setApplications((prev) =>
@@ -190,24 +205,23 @@ function App() {
       );
 
       setSuccess("Application deleted successfully!");
+      setError("");
     } catch (err) {
       if (err.response?.status === 401) {
         logout();
         return;
       }
 
-      setError("Could not delete application.");
+      setError(
+        err.response?.data?.message || "Could not delete application."
+      );
     }
   };
 
   const filteredApplications = applications.filter((application) => {
     const matchesSearch =
-      application.company_name
-        ?.toLowerCase()
-        .includes(search.toLowerCase()) ||
-      application.position
-        ?.toLowerCase()
-        .includes(search.toLowerCase());
+      application.company_name?.toLowerCase().includes(search.toLowerCase()) ||
+      application.position?.toLowerCase().includes(search.toLowerCase());
 
     const matchesFilter =
       filter === "All" || application.status === filter;
@@ -220,25 +234,21 @@ function App() {
       label: "Total Applications",
       value: applications.length,
       color: "text-indigo-600",
-      bg: "bg-indigo-50",
     },
     {
       label: "Applied",
       value: applications.filter((a) => a.status === "Applied").length,
       color: "text-blue-600",
-      bg: "bg-blue-50",
     },
     {
       label: "Interviews",
       value: applications.filter((a) => a.status === "Interview").length,
       color: "text-amber-600",
-      bg: "bg-amber-50",
     },
     {
       label: "Offers",
       value: applications.filter((a) => a.status === "Offer").length,
       color: "text-emerald-600",
-      bg: "bg-emerald-50",
     },
   ];
 
@@ -253,12 +263,11 @@ function App() {
     return styles[status] || "bg-gray-100 text-gray-700";
   };
 
-  // LOGIN AND REGISTRATION PAGE
+  // Login and registration
   if (!token) {
     return (
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-5">
         <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden grid md:grid-cols-2">
-
           <div className="hidden md:flex bg-indigo-700 text-white p-12 flex-col justify-between">
             <div>
               <h1 className="text-3xl font-bold">JobTrack.</h1>
@@ -272,13 +281,13 @@ function App() {
                 Take control of your job search.
               </h2>
               <p className="text-indigo-100 mt-5 leading-7">
-                Track applications, manage interviews and keep
-                everything about your career opportunities in one place.
+                Track applications, manage interviews and organise your career
+                opportunities in one place.
               </p>
             </div>
 
             <p className="text-indigo-200 text-sm">
-              © 2026 JobTrack. All rights reserved.
+              © 2026 JobTrack.
             </p>
           </div>
 
@@ -391,10 +400,9 @@ function App() {
     );
   }
 
-  // DASHBOARD
+  // Dashboard
   return (
     <div className="min-h-screen bg-slate-50 flex">
-
       <aside className="hidden md:flex w-64 bg-slate-900 text-white flex-col p-6">
         <h1 className="text-2xl font-bold mb-12">
           JobTrack<span className="text-indigo-400">.</span>
@@ -405,14 +413,11 @@ function App() {
         </div>
 
         <div className="bg-indigo-600 rounded-xl px-4 py-3 font-medium">
-          <span className="mr-3">▦</span>
-          Dashboard
+          ▦ Dashboard
         </div>
 
         <div className="mt-auto border-t border-slate-700 pt-5">
-          <p className="font-medium text-sm">
-            {user?.name || "User"}
-          </p>
+          <p className="font-medium text-sm">{user?.name || "User"}</p>
           <p className="text-xs text-slate-400 mt-1 break-all">
             {user?.email}
           </p>
@@ -427,7 +432,6 @@ function App() {
       </aside>
 
       <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10">
-
         <div className="flex flex-wrap justify-between items-center gap-4 mb-9">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-800">
@@ -444,7 +448,7 @@ function App() {
             </span>
 
             <button
-              onClick={() => setShowModal(true)}
+              onClick={openAddModal}
               className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-semibold shadow-sm transition"
             >
               + Add Application
@@ -483,9 +487,7 @@ function App() {
               key={stat.label}
               className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm"
             >
-              <div className="text-sm text-slate-500">
-                {stat.label}
-              </div>
+              <div className="text-sm text-slate-500">{stat.label}</div>
               <div className={`text-3xl font-bold mt-3 ${stat.color}`}>
                 {stat.value}
               </div>
@@ -553,7 +555,7 @@ function App() {
                     <th className="px-6 py-4">Type</th>
                     <th className="px-6 py-4">Date</th>
                     <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Action</th>
+                    <th className="px-6 py-4">Actions</th>
                   </tr>
                 </thead>
 
@@ -577,23 +579,36 @@ function App() {
 
                       <td className="px-6 py-5 text-slate-600 whitespace-nowrap">
                         {application.application_date
-                          ? new Date(application.application_date).toLocaleDateString()
+                          ? new Date(
+                              application.application_date
+                            ).toLocaleDateString()
                           : "-"}
                       </td>
 
                       <td className="px-6 py-5">
-                        <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${statusStyle(application.status)}`}>
+                        <span
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold ${statusStyle(application.status)}`}
+                        >
                           {application.status}
                         </span>
                       </td>
 
                       <td className="px-6 py-5">
-                        <button
-                          onClick={() => handleDelete(application.id)}
-                          className="text-red-500 hover:text-red-700 text-sm font-medium"
-                        >
-                          Delete
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => openEditModal(application)}
+                            className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            onClick={() => handleDelete(application.id)}
+                            className="text-red-500 hover:text-red-700 text-sm font-medium"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -608,15 +623,14 @@ function App() {
         </p>
       </main>
 
-      {/* ADD APPLICATION MODAL */}
+      {/* ADD / EDIT MODAL */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
-
             <div className="p-6 border-b border-slate-100 flex justify-between items-center">
               <div>
                 <h3 className="text-xl font-bold text-slate-800">
-                  Add Application
+                  {editingId ? "Edit Application" : "Add Application"}
                 </h3>
                 <p className="text-sm text-slate-500 mt-1">
                   Enter the job application details.
@@ -624,15 +638,20 @@ function App() {
               </div>
 
               <button
-                onClick={() => setShowModal(false)}
+                onClick={() => {
+                  setShowModal(false);
+                  setEditingId(null);
+                }}
                 className="text-2xl text-slate-400 hover:text-slate-700"
               >
                 ×
               </button>
             </div>
 
-            <form onSubmit={handleAddApplication} className="p-6 space-y-4">
-
+            <form
+              onSubmit={handleSaveApplication}
+              className="p-6 space-y-4"
+            >
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Company Name *
@@ -753,7 +772,7 @@ function App() {
                 <textarea
                   rows="3"
                   className="form-input"
-                  placeholder="Add any additional notes..."
+                  placeholder="Add additional notes..."
                   value={form.notes}
                   onChange={(e) =>
                     setForm({ ...form, notes: e.target.value })
@@ -764,7 +783,10 @@ function App() {
               <div className="flex justify-end gap-3 pt-3">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={() => {
+                    setShowModal(false);
+                    setEditingId(null);
+                  }}
                   className="px-5 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
@@ -774,7 +796,7 @@ function App() {
                   type="submit"
                   className="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
                 >
-                  Save Application
+                  {editingId ? "Save Changes" : "Save Application"}
                 </button>
               </div>
             </form>

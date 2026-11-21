@@ -8,7 +8,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 // Protect all application routes
 router.use(authMiddleware);
 
-// GET - Get logged-in user's applications
+// GET: Retrieve logged-in user's applications
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(
@@ -20,38 +20,12 @@ router.get("/", async (req, res) => {
 
     res.status(200).json(result.rows);
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      message: "Failed to retrieve applications",
-    });
+    console.error("Fetch error:", error.message);
+    res.status(500).json({ message: "Failed to retrieve applications" });
   }
 });
 
-// GET - Get one application
-router.get("/:id", async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT * FROM applications
-       WHERE id = $1 AND user_id = $2`,
-      [req.params.id, req.user.id]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        message: "Application not found",
-      });
-    }
-
-    res.status(200).json(result.rows[0]);
-  } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      message: "Failed to retrieve application",
-    });
-  }
-});
-
-// POST - Add application
+// POST: Add a new application
 router.post("/", async (req, res) => {
   try {
     const {
@@ -65,7 +39,7 @@ router.post("/", async (req, res) => {
       notes,
     } = req.body;
 
-    if (!company_name || !position) {
+    if (!company_name?.trim() || !position?.trim()) {
       return res.status(400).json({
         message: "Company name and position are required",
       });
@@ -75,18 +49,18 @@ router.post("/", async (req, res) => {
       `INSERT INTO applications
        (user_id, company_name, position, job_type, location,
         application_date, status, job_url, notes)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
        RETURNING *`,
       [
         req.user.id,
-        company_name,
-        position,
-        job_type || null,
-        location || null,
+        company_name.trim(),
+        position.trim(),
+        job_type || "Internship",
+        location || "",
         application_date || null,
         status || "Applied",
-        job_url || null,
-        notes || null,
+        job_url || "",
+        notes || "",
       ]
     );
 
@@ -95,14 +69,12 @@ router.post("/", async (req, res) => {
       application: result.rows[0],
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      message: "Failed to add application",
-    });
+    console.error("Add error:", error.message);
+    res.status(500).json({ message: "Failed to add application" });
   }
 });
 
-// PUT - Update application
+// PUT: Update an existing application
 router.put("/:id", async (req, res) => {
   try {
     const {
@@ -116,7 +88,7 @@ router.put("/:id", async (req, res) => {
       notes,
     } = req.body;
 
-    if (!company_name || !position) {
+    if (!company_name?.trim() || !position?.trim()) {
       return res.status(400).json({
         message: "Company name and position are required",
       });
@@ -135,14 +107,14 @@ router.put("/:id", async (req, res) => {
        WHERE id = $9 AND user_id = $10
        RETURNING *`,
       [
-        company_name,
-        position,
-        job_type || null,
-        location || null,
+        company_name.trim(),
+        position.trim(),
+        job_type || "Internship",
+        location || "",
         application_date || null,
         status || "Applied",
-        job_url || null,
-        notes || null,
+        job_url || "",
+        notes || "",
         req.params.id,
         req.user.id,
       ]
@@ -159,14 +131,12 @@ router.put("/:id", async (req, res) => {
       application: result.rows[0],
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      message: "Failed to update application",
-    });
+    console.error("Update error:", error.message);
+    res.status(500).json({ message: "Failed to update application" });
   }
 });
 
-// DELETE - Delete application
+// DELETE: Delete an application
 router.delete("/:id", async (req, res) => {
   try {
     const result = await pool.query(
@@ -186,10 +156,8 @@ router.delete("/:id", async (req, res) => {
       message: "Application deleted successfully",
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      message: "Failed to delete application",
-    });
+    console.error("Delete error:", error.message);
+    res.status(500).json({ message: "Failed to delete application" });
   }
 });
 
