@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Interviews from "./Interviews";
+import Analytics from "./Analytics";
 
 const API = "http://localhost:5000/api";
 
@@ -405,6 +406,15 @@ function App() {
   if (page === "interviews") {
     return <Interviews onBack={() => setPage("dashboard")} />;
   }
+  if (page === "analytics") {
+  return (
+    <Analytics
+      applications={applications}
+      token={token}
+      onBack={() => setPage("dashboard")}
+    />
+  );
+}
 
   // Dashboard
   return (
@@ -438,6 +448,13 @@ function App() {
           }`}
         >
           ◷ Interviews
+        </button>
+
+        <button
+          onClick={() => setPage("analytics")}
+          className="mt-3 w-full text-left rounded-xl px-4 py-3 font-medium text-slate-300 hover:bg-slate-800"
+        >
+          📊 Analytics
         </button>
 
         <div className="mt-auto border-t border-slate-700 pt-5">
