@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import Interviews from "./Interviews";
 import Analytics from "./Analytics";
+import Notifications from "./Notifications";
 
 const API = "http://localhost:5000/api";
 const api = axios.create({ baseURL: API });
@@ -573,6 +574,16 @@ function App() {
     );
   }
 
+  // NOTIFICATIONS PAGE
+  if (page === "notifications") {
+    return (
+      <Notifications
+        token={token}
+        onBack={() => setPage("dashboard")}
+      />
+    );
+  }
+
   // MAIN DASHBOARD
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -608,6 +619,13 @@ function App() {
           className="mt-3 w-full text-left rounded-xl px-4 py-3 font-medium text-slate-300 hover:bg-slate-800"
         >
           📊 Analytics
+        </button>
+
+        <button
+          onClick={() => setPage("notifications")}
+          className="mt-3 w-full text-left rounded-xl px-4 py-3 font-medium text-slate-300 hover:bg-slate-800"
+        >
+          🔔 Notifications
         </button>
 
         <div className="mt-auto border-t border-slate-700 pt-5">
