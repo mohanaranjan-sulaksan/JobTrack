@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import Interviews from "./Interviews";
 
 const API = "http://localhost:5000/api";
 
@@ -400,6 +401,11 @@ function App() {
     );
   }
 
+  // Interview Management page
+  if (page === "interviews") {
+    return <Interviews onBack={() => setPage("dashboard")} />;
+  }
+
   // Dashboard
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -412,9 +418,27 @@ function App() {
           Workspace
         </div>
 
-        <div className="bg-indigo-600 rounded-xl px-4 py-3 font-medium">
+        <button
+          onClick={() => setPage("dashboard")}
+          className={`w-full text-left rounded-xl px-4 py-3 font-medium ${
+            page === "dashboard"
+              ? "bg-indigo-600 text-white"
+              : "text-slate-300 hover:bg-slate-800"
+          }`}
+        >
           ▦ Dashboard
-        </div>
+        </button>
+
+        <button
+          onClick={() => setPage("interviews")}
+          className={`mt-3 w-full text-left rounded-xl px-4 py-3 font-medium ${
+            page === "interviews"
+              ? "bg-indigo-600 text-white"
+              : "text-slate-300 hover:bg-slate-800"
+          }`}
+        >
+          ◷ Interviews
+        </button>
 
         <div className="mt-auto border-t border-slate-700 pt-5">
           <p className="font-medium text-sm">{user?.name || "User"}</p>
