@@ -1,19 +1,40 @@
-
 # JobTrack – Job & Internship Application Tracker
 
-JobTrack is a full-stack web application that helps users manage and track their job and internship applications in one place.
+JobTrack is a full-stack web application designed to help students and job seekers manage their job and internship applications in one place.
+
+It provides a centralized dashboard to track application progress, manage interviews, view analytics, and receive notifications about upcoming interviews and follow-ups.
 
 ## Features
 
+### Authentication
 - User registration and login
-- Secure password hashing using bcrypt
+- Password hashing using bcrypt
 - JWT-based authentication
-- Personal application dashboard
-- Add and delete job applications
-- Search applications by company or position
+- User-specific application data
+
+### Application Management
+- Add new job and internship applications
+- View application details
+- Edit and delete applications
+- Search by company name or position
 - Filter applications by status
-- Dashboard statistics
-- PostgreSQL database integration
+
+### Interview Management
+- Schedule interviews
+- Manage interview details
+- Update interview status
+- Edit and delete interviews
+
+### Analytics Dashboard
+- View application statistics
+- Visualize application progress using charts
+- Analyze application statuses
+
+### Notifications
+- View upcoming interviews
+- Track interviews scheduled for today
+- Receive application follow-up reminders
+- Search and filter notifications
 
 ## Technology Stack
 
@@ -22,6 +43,7 @@ JobTrack is a full-stack web application that helps users manage and track their
 - Vite
 - Tailwind CSS
 - Axios
+- Recharts
 
 ### Backend
 - Node.js
@@ -37,28 +59,47 @@ JobTrack is a full-stack web application that helps users manage and track their
 ```text
 jobtrack/
 ├── frontend/
+│   └── src/
 ├── backend/
-└── database/
-    └── schema.sql
+│   ├── config/
+│   ├── middleware/
+│   ├── routes/
+│   └── server.js
+├── database/
+│   └── schema.sql
+└── README.md
 ```
 
 ## Installation and Setup
 
+### Prerequisites
+- Node.js and npm
+- PostgreSQL
+- Git
+
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd jobtrack
+git clone https://github.com/mohanaranjan-sulaksan/JobTrack.git
+cd JobTrack
 ```
 
-### 2. Setup the backend
+### 2. Setup the database
+
+Create a PostgreSQL database named `jobtrack_db`.
+
+Run the SQL commands in:
+
+`database/schema.sql`
+
+### 3. Setup the backend
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file using `.env.example` and enter your local PostgreSQL credentials.
+Create a `.env` file using `.env.example` and configure your local PostgreSQL credentials and JWT secret.
 
 Start the backend:
 
@@ -68,15 +109,7 @@ npm run dev
 
 Backend runs at:
 
-http://localhost:5000
-
-### 3. Setup the database
-
-Create a PostgreSQL database named `jobtrack_db`.
-
-Run the SQL commands in:
-
-`database/schema.sql`
+`http://localhost:5000`
 
 ### 4. Setup the frontend
 
@@ -90,11 +123,19 @@ npm run dev
 
 Frontend runs at:
 
-http://localhost:5173
+`http://localhost:5173`
+
+## Purpose
+
+This project was developed to gain practical experience in full-stack web development, REST API development, authentication, database integration, and building a complete web application.
 
 ## Author
 
-Computer Engineering Undergraduate
+**Mohanaranjan Sulaksan**
+
+- GitHub: [mohanaranjan-sulaksan](https://github.com/mohanaranjan-sulaksan)
+- LinkedIn: [LinkedIn Profile](https://www.linkedin.com/in/mohanaranjan-sulaksan-2b41a1343/)
+- Portfolio: [Personal Portfolio](https://portfolio-three-lime-66.vercel.app/)
 
 ## License
 
