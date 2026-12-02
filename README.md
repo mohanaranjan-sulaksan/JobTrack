@@ -4,6 +4,29 @@ JobTrack is a full-stack web application designed to help students and job seeke
 
 It provides a centralized dashboard to track application progress, manage interviews, view analytics, and receive notifications about upcoming interviews and follow-ups.
 
+## Application Screenshots
+
+### 1. Login Page
+
+![JobTrack Login](screenshots/login.png)
+
+### 2. Dashboard
+
+![JobTrack Dashboard](screenshots/dashboard.png)
+
+### 3. Interview Management
+
+![JobTrack Interviews](screenshots/interview.png)
+
+### 4. Analytics Dashboard
+
+![JobTrack Analytics](screenshots/analytics1.png)
+![JobTrack Analytics](screenshots/analytics2.png)
+
+### 5. Notifications
+
+![JobTrack Notifications](screenshots/notification.png)
+
 ## Features
 
 ### Authentication
@@ -67,6 +90,12 @@ jobtrack/
 │   └── server.js
 ├── database/
 │   └── schema.sql
+├── screenshots/
+│   ├── login.png
+│   ├── dashboard.png
+│   ├── interviews.png
+│   ├── analytics.png
+│   └── notifications.png
 └── README.md
 ```
 
@@ -77,14 +106,14 @@ jobtrack/
 - PostgreSQL
 - Git
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/mohanaranjan-sulaksan/JobTrack.git
 cd JobTrack
 ```
 
-### 2. Setup the database
+### 2. Setup the Database
 
 Create a PostgreSQL database named `jobtrack_db`.
 
@@ -92,7 +121,7 @@ Run the SQL commands in:
 
 `database/schema.sql`
 
-### 3. Setup the backend
+### 3. Setup the Backend
 
 ```bash
 cd backend
@@ -111,7 +140,7 @@ Backend runs at:
 
 `http://localhost:5000`
 
-### 4. Setup the frontend
+### 4. Setup the Frontend
 
 Open another terminal:
 
@@ -132,6 +161,8 @@ This project was developed to gain practical experience in full-stack web develo
 ## Author
 
 **Mohanaranjan Sulaksan**
+
+Computer Engineering Undergraduate
 
 - GitHub: [mohanaranjan-sulaksan](https://github.com/mohanaranjan-sulaksan)
 - LinkedIn: [LinkedIn Profile](https://www.linkedin.com/in/mohanaranjan-sulaksan-2b41a1343/)
